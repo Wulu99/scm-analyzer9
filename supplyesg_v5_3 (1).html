@@ -1,0 +1,388 @@
+<!-- ... existing code ... -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>綠鏈智檢 SupplyESG v5.3 — 供應鏈永續鑑識與規範驗證平台</title>
+  <!--
+    SupplyESG v5.3 — 針對 v5_0.md 複核與 v5.2 隱藏邊緣漏洞深度修復版
+    本版新增修復：
+    1. PDF 物件索引重大修正：改以平衡字典 >> 後緊接合法 stream 關鍵字跳過二進位主體，徹底修復 /Title (Upstream Supply Chain Report) 或 Downstream 內含 "stream" 子字串造成物件與頁面被靜默跳過之致命問題；無直接 /Length 時改採 O(N) 行首 endstream 搜尋避免大檔字串複製。
+    2. 英文聯絡人姓名防外洩：修正 [A-Z][a-z'’-]{0,20} 在 O'Connor / John-Paul 遇大寫字母截斷並漏出姓氏之漏洞；支援含尊稱之單／雙姓氏完整遮蔽，並移除重複分隔詞。
+    3. 封籤零靜默重簽防護：buildExportableBackup(raw) 對任何含資料之工作區強制執行 requireSeal 驗證，防止清空 st.seal 後仍自動補簽合法封籤；redacted 匯出遇異常封籤一律拒絕偽造 originalSeal，並同步遮蔽 CAP 的 owner / approver 欄位與編輯日誌。
+    4. 語意與法規補強：ACTUAL_PIVOT_RE 補齊「期望／預期／擬／打算／目標／期待／可能」防假轉折；ADVERSE_VIOLATION_RE 補齊 台幣／人民幣／RMB／CNY／JPY／日圓／GBP；REG_OFFICIAL_NAME_STRIP_RE 補齊 CSRD 正式中文全名；單位辨識補齊 GWh / GJ。
+    5. PostgreSQL 16 租戶隔離強化：為 documents 表補齊 RLS 政策，並對 documents / diagnoses / cap_items / audit_log 強制啟用 FORCE ROW LEVEL SECURITY 防止表擁有者繞過；即時自檢擴充至 27 項。
+  -->
+  <style>
+<!-- ... existing code ... -->
+            <h1>
+              綠鏈智檢 SupplyESG
+              <span class="version-chip">v5.3 深度除錯與邊緣加固版</span>
+            </h1>
+            <p>全欄位 SHA-256 強制封籤防重簽・XRef/不等寬雙欄/防 Upstream 誤跳 PDF 引擎・30 項紅隊・27 項即時自檢・OpenAPI 3.1 &amp; FORCE RLS DDL</p>
+          </div>
+        </div>
+<!-- ... existing code ... -->
+    <section id="panel-governance" class="tab-panel" role="tabpanel" aria-labelledby="tab-governance">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">v5.3 即時執行期自我稽核儀表板（27 項真槍實彈斷言）</h2>
+            <p class="card-sub">每次開啟皆現場實跑：30 項紅隊案例、封籤衍生旗標與空白封籤禁重簽、雙軌備份指紋、寬幅標題不等寬雙欄與 <span class="mono">Upstream</span> 標題防誤跳 PDF、複合 <span class="mono">ASCII85+Flate+Predictor 12</span> 濾鏡管線、<span class="mono">O'Connor/John-Paul</span> 姓名遮蔽及 OpenAPI 3.1.0 / FORCE RLS SQL 驗證。</p>
+          </div>
+          <button type="button" class="btn btn-sm btn-primary no-print" id="btn-rerun-selfaudit">重新執行 27 項即時自檢</button>
+        </div>
+        <div id="self-audit-grid" class="grid grid-3"></div>
+      </div>
+<!-- ... existing code ... -->
+              <tr>
+                <td><strong>9. v5.2 二次邊緣加固</strong></td>
+                <td>寬幅標題／置中頁碼破壞雙欄、無 <span class="mono">/Type /XRef</span> 讀取、<span class="mono">但仍希望</span> 與 <span class="mono">王大明表示</span> 邊緣漏網。</td>
+                <td>分離頁首／頁尾與 40–60% 溝槽掃描、支援 XRef 字典與跳過 stream 物件掃描、動詞分隔與中英混排遮蔽、補齊 <span class="mono">新臺幣／單位（%）／tCO₂e</span>。</td>
+                <td><span class="badge badge-ok">實測 PASS</span></td>
+              </tr>
+              <tr>
+                <td><strong>10. v5.3 殘留缺陷清零</strong></td>
+                <td><span class="mono">Upstream</span> 標題誤觸 <span class="mono">stream</span> 跳頁、<span class="mono">O'Connor</span> 漏姓氏、刪 <span class="mono">seal</span> 靜默重簽、CAP 欄位漏遮、DDL 缺 <span class="mono">FORCE RLS</span>。</td>
+                <td>改用平衡字典 <span class="mono">&gt;&gt;</span> 後合法 <span class="mono">stream</span> 判定、重寫連字/撇號英文姓名規則、含資料即強制驗證封籤、全欄位脫敏、補齊 <span class="mono">documents</span> RLS 與 <span class="mono">FORCE RLS</span>。</td>
+                <td><span class="badge badge-ok">實測 PASS</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+<!-- ... existing code ... -->
+  <footer class="app-footer">
+    <div class="container flex-between">
+      <div>綠鏈智檢 SupplyESG v5.3｜100% 離線氣隙・0 外部腳本・全欄位 SHA-256 零靜默重簽・XRef/雙欄/防誤跳 PDF 引擎</div>
+      <div>WCAG 2.1 AA 合規・OWASP CSV 中和・30 項紅隊與 27 項即時自我稽核</div>
+    </div>
+  </footer>
+<!-- ... existing code ... -->
+  <script>
+// ... existing code ...
+    /* =========================================================================
+       A. 系統常數、安全工具、臺灣身分證檢查碼與純 JS FIPS 180-4 SHA-256
+       ========================================================================= */
+    const SCHEMA_VERSION = "5.3";
+    const MAX_FILE_SIZE = 30 * 1024 * 1024;
+    const MAX_ZIP_ENTRY_BYTES = 25 * 1024 * 1024;
+    const MAX_ZIP_TOTAL_BYTES = 60 * 1024 * 1024;
+    const MAX_ZIP_RATIO = 100;
+    const MAX_ZIP_ENTRIES = 500;
+    const MIN_APPLICABLE_CRITERIA = 15;
+    const STORAGE_KEY = "supplyesg_v52_workspace";
+    const GENESIS_HASH = "GENESIS_0000000000000000";
+    const LOG_ARCHIVE_WARN = 800;
+// ... existing code ...
+    const CONTACT_TOKEN_RE = /(吹哨者|申訴人|檢舉人|陳情人|通報人|當事人|聯絡人|聯絡窗口|窗口|承辦人|業務代表|負責人|聯絡姓名)(\s*[:：]\s*)([\u4e00-\u9fff、]{2,28})/g;
+    const NAME_SEP_SPLIT_RE = /(與|及|和|跟|、|並|於(?=[\u4e00-\u9fff])|(?<=[\u4e00-\u9fff]{2,4})(?:分機|電話|手機|信箱|專線|郵件|地址|聯繫|聯絡|轉接|通報|反映|申訴|表示|提出|確認|說明|請洽|曾於|已於|已經|離職|回覆))/;
+    const ENGLISH_GENERIC_ROLE_RE = /^(?:ESG|CSR|Sustainability|Procurement|Sourcing|Supply|Chain|Legal|Security|Compliance|Audit|HR|IT|Finance|Board|Committee|Office|Team|Department|Dept|Group|Unit|Division|All|Key|Critical|Tier|Vendor|Vendors|Supplier|Suppliers|CEO|CFO|COO|CSO|CTO|CIO|CISO|CHRO|VP|Director|Manager|Officer|Lead|Head|Representative|Stakeholders|Employees|External|Internal|Anonymous|Hotline|Contact|Center|Management|Governance|Operations|Safety|EHS|Quality|Dr|Mr|Ms|Mrs|Prof)$/i;
+    // 支援撇號與連字號後接大寫字母（如 O'Connor、John-Paul Wang、Mr. O'Brien-Smith），防止漏出後半段姓氏
+    const ENGLISH_NAME_WORD = "[A-Z](?:[a-z]|['’-][A-Za-z]){0,24}";
+    const ENGLISH_CONTACT_RE = new RegExp(`(?:(?:\\b(?:Contact(?:\\s+Person)?|Reporter|Whistleblower|Complainant|Informant|Owner|Representative|Attn)\\b)|(?:吹哨者|申訴人|檢舉人|陳情人|通報人|當事人|聯絡人|聯絡窗口|承辦人|業務代表|負責人|聯絡姓名))(\\s*[:：]\\s*)((?:(?:Dr|Mr|Ms|Mrs|Prof)\\.\\s+${ENGLISH_NAME_WORD}(?:\\s+${ENGLISH_NAME_WORD}){0,2})|(?:${ENGLISH_NAME_WORD}(?:\\s+${ENGLISH_NAME_WORD}){1,2}))\\b`, "g");
+    const CJK_HONORIFIC_RE = /(執行長|營運長|人資長|資訊長|財務長|永續長|法務長|技術長|稽核長|風控長|資安長|董事長|副董事長|總經理|副總經理|總監|先生|小姐|女士|博士|經理|副理|協理|處長|組長|課長|主任)$/;
+// ... existing code ...
+    const ADVERSE_VIOLATION_RE = /(?:(?:發生|查獲|爆出|通報|揭露|出現|存在).{0,10}(?:[1-9]\d*\s*(?:件|起|筆|次|項|名|例)).{0,16}(?:重大|嚴重)?(?:違規|違反|強迫勞動|童工|職災|工安事故|死亡|失能|污染|裁罰|罰鍰|罰款|外洩|貪腐|缺失|傷亡)|(?:遭|被|受).{0,12}(?:環保局|勞動部|勞檢|主管機關|政府|金管會|罰|重罰|開罰|裁罰|罰鍰|罰款|處罰|停工|起訴|列管|處分)|(?:罰鍰|罰款|裁罰|開罰|重罰|處罰)\s*(?:NT\$|US\$|USD|EUR|RMB|CNY|JPY|GBP|新?[台臺]幣|人民幣|日圓)?\s*[1-9][\d,]*|廢水超標|污水超標|排放超標|違反(?:職業安全衛生法|職安法|水污法|空污法|廢清法|勞基法|環保法規)|職災死亡|重大(?:違規|缺失|職災|工安|環境污染|強迫勞動|資安外洩)(?:事件|事故|紀錄|死亡)?|拒絕改善|拒不改善|fatalit(?:y|ies)|serious\s+injury)/i;
+
+    // 嚴格 GRI 閉環：必須有明確 CAP／矯正計畫／複查驗證／100% 改善結案，絕不放行籠統「已完成補救」！
+    const REMEDIATED_RE = /(?:(?:已完成|已全數|均已|全數).{0,14}(?:100\s*%|全部|徹底|全面)\s*(?:CAP|矯正計畫|矯正措施|複查驗證|改善結案)|(?:已完成|已全數|均已|全數)(?:CAP|矯正計畫|矯正措施|複查)\s*(?:改善|驗證)?結案|CAP.{0,12}(?:改善|矯正)?(?:結案率|完成率)[\s為達]{0,4}(?:9[0-9]|100)\s*(?:%|％)|(?:fully|100%)\s+(?:remediated\s+(?:with\s+)?CAP|closed\s+CAP|verified\s+closed))/i;
+
+    // 規劃／未來目標／參考值詞庫＋跨逗號樞紐判斷（防止「但仍希望／然而我們期望」假轉折繞過！）
+    const PLANNED_OR_SOFT_RE = /(?:尚在研究|正評估|評估導入|規劃中|計畫於|計劃於|擬於|研議中|未來目標|短期目標|長期目標|中期目標|目標為|目標是|目標達|目標設於|目標值|目標(?:簽署|覆蓋|涵蓋|達成|完成|結案|改善)率|未來將|預計明年|預計後年|預計未來|預計達成|預計將|預計於|預計\s*20[2-5]\d|力拚|力拼|爭取(?:於|達)?|期盼(?:於|達)?|仍希望|希望(?:能|於|達)?|目標於|預計導入|正建置|籌備中|已啟動(?:初步)?|將於未來|鼓勵供應商|鼓勵廠商|期許供應商|呼籲供應商|倡議供應商|持續研議|內部參考值|參考基準|預期|期望|打算|\b(?:under\s+review|plan(?:ning|s)?\s+to|planned\s+for\s+next\s+year|next\s+year(?:'s)?\s+target|will\s+consider|intend[s]?\s+to|aim[s]?\s+to|hope[s]?\s+to|target\s+(?:is|of|rate|ratio|for)|future\s+target|encourage[s]?\s+suppliers?|expected\s+to|benchmark\s+(?:signing|audit|coverage)\s+rate)\b)/i;
+    const ACTUAL_PIVOT_RE = /(?:目前|實際|實績|現況|本年度|當年|今年|202[0-6]\s*年實際|已於|已達|實際達|(?:但|然而|惟|不過)(?!.{0,8}(?:希望|期望|預期|期盼|期待|預計|打算|計畫|規劃|擬|目標|爭取|力拚|力拼|可能))|\b(?:currently|actually|in\s+fact|as\s+of|however.{0,12}(?:actual|current|achieved))\b)/i;
+
+    // A3 防點名：剝離法規正式中文全名（含 CSRD／括號與無括號）與「本報告提及／文中說明」
+    const REG_OFFICIAL_NAME_STRIP_RE = /[（(]?(?:企業永續報導?指令|企業永續盡職調查指令|供應鏈盡職調查法|零毀林法規|碳邊境調整機制|歐洲永續報導準則|國際永續揭露準則)[）)]?|(?:本報告書?|文中|內文|本章)(?:提及|提到|關注|介紹|說明|參考)/g;
+// ... existing code ...
+    const YEAR_HEADER_RE = /^(?:20[1-3]\d)\s*(?:年|年度)?$/;
+    const NUMERIC_CELL_RE = /^-?[\d,]+(?:\.\d+)?\s*(?:%|％|百分比|家|場次?|次|項|件|名|位|人|人次|家次|個|座|支|批|筆|種語言|國語系|語系|種|份|類別|類|年|年度|小時|時|tCO[2₂]e|kgCO[2₂]e|公噸\s*CO[2₂]e|公噸|噸|GWh|GJ|MWh|kWh|MW|度|m3|立方公尺|元|萬元|億元|百萬|萬|億|t|ppm|倍)?$/i;
+// ... existing code ...
+      // O(N) 物件索引：僅在平衡字典結尾「>>」後緊接合法 stream 關鍵字時才跳過二進位主體，
+      // 徹底避免 /Title (Upstream Supply Chain Report) 或 Downstream 內含 "stream" 子字串造成整頁物件遺失！
+      const objMap = new Map();
+      const objRe = /(\d+)\s+(\d+)\s+obj\b/g;
+      let match;
+      while ((match = objRe.exec(rawStr)) !== null) {
+        const objNum = parseInt(match[1], 10);
+        const genNum = parseInt(match[2], 10);
+        const bodyStart = match.index + match[0].length;
+        let searchFrom = bodyStart;
+        let firstNonWs = bodyStart;
+        while (firstNonWs < rawStr.length && rawStr.charCodeAt(firstNonWs) <= 32) firstNonWs++;
+        if (rawStr[firstNonWs] === "<" && rawStr[firstNonWs + 1] === "<") {
+          const dictInner = extractBalancedDict(rawStr, firstNonWs);
+          if (dictInner !== null) {
+            const afterDictPos = firstNonWs + dictInner.length + 4;
+            if (rawStr.slice(afterDictPos - 2, afterDictPos) === ">>") {
+              const streamHead = rawStr.slice(afterDictPos, Math.min(rawStr.length, afterDictPos + 32)).match(/^\s*stream(?:\r\n|\n|\r)/);
+              if (streamHead) {
+                const dStart = afterDictPos + streamHead[0].length;
+                const lenDir = dictInner.match(/\/Length\s+(\d+)(?!\s+\d+\s+R)/);
+                if (lenDir) {
+                  const lVal = parseInt(lenDir[1], 10);
+                  if (lVal >= 0 && dStart + lVal <= bytes.length) searchFrom = dStart + lVal;
+                } else {
+                  let ep = rawStr.indexOf("endstream", dStart);
+                  while (ep > dStart && rawStr[ep - 1] !== "\n" && rawStr[ep - 1] !== "\r") {
+                    ep = rawStr.indexOf("endstream", ep + 9);
+                  }
+                  if (ep >= 0) searchFrom = ep + 9;
+                  else {
+                    const fallbackEnd = rawStr.indexOf("endstream", dStart);
+                    if (fallbackEnd > dStart) searchFrom = fallbackEnd + 9;
+                  }
+                }
+              }
+            }
+          }
+        }
+        const endObjIdx = rawStr.indexOf("endobj", searchFrom);
+        if (endObjIdx < 0) continue;
+        objMap.set(objNum, { num: objNum, gen: genNum, bodyStart, end: endObjIdx, body: rawStr.slice(bodyStart, endObjIdx) });
+        objRe.lastIndex = endObjIdx + 6;
+      }
+// ... existing code ...
+      if (/^(?:tCO[2₂]e|kgCO[2₂]e|公噸\s*CO[2₂]e)$/i.test(u) && criterion.id === "D1") return "ghg_abs";
+      if (/^(?:公噸|噸|度|m3|立方公尺|t|GWh|GJ|MWh|kWh|MW)$/i.test(u) && has("volume_count")) return "volume_count";
+      if (/^(?:年|年度)$/.test(u) && has("year_span")) return "year_span";
+// ... existing code ...
+        const um = act.match(/(-?[\d,]+(?:\.\d+)?)\s*(種語言|國語系|座冶煉廠|項類別|個類別|場次|公噸\s*CO[2₂]e|公噸|立方公尺|tCO[2₂]e|kgCO[2₂]e|GWh|GJ|MWh|kWh|億元|萬元|百萬|類別|語系|年度|小時|家次|人次|MW|家|場|次|項|件|名|位|人|座|支|批|筆|種|份|類|年|時|噸|度|m3|兆|億|萬|元)/i);
+        if (um) {
+          const rawV = parseFloat(um[1].replace(/,/g, ""));
+          const unit = um[2];
+// ... existing code ...
+    // 雙軌備份：raw 模式對任何含資料之工作區一律強制驗證封籤（嚴禁刪 seal 後靜默重簽）；redacted 模式遇異常封籤同樣拒簽
+    function buildExportableBackup(st, applyRedaction) {
+      const hasWorkspaceData = Boolean((st.auditLog && st.auditLog.length > 0) || (st.caps && st.caps.length > 0) || (st.history && st.history.length > 0));
+      if (!applyRedaction) {
+        if (st.seal || hasWorkspaceData) {
+          const check = verifyWorkspaceIntegrity(st, { requireSeal: true });
+          if (!check.ok) {
+            throw new Error(`本機工作區封籤驗證未通過（含缺失／被刪除封籤），拒絕重新簽章匯出原始備份：${check.reason}`);
+          }
+        }
+        const rawCopy = structuredCloneSafe({
+          schemaVersion: st.schemaVersion || SCHEMA_VERSION,
+          isRedactedDerivative: Boolean(st.isRedactedDerivative),
+          originalSeal: st.originalSeal || "",
+          originalTailHash: st.originalTailHash || "",
+          originalCount: Number(st.originalCount || 0),
+          industry: st.industry,
+          theme: st.theme,
+          strictMode: st.strictMode,
+          redactPii: st.redactPii,
+          consentGiven: st.consentGiven,
+          localActor: st.localActor,
+          customTargets: st.customTargets || {},
+          manualNAByIndustry: st.manualNAByIndustry || {},
+          caps: st.caps || [],
+          history: st.history || [],
+          benchSummaries: st.benchSummaries || {},
+          auditLog: st.auditLog || []
+        });
+        // 既有合法 seal 原封不動保留；僅全新完全空白工作區才產生初始封籤
+        rawCopy.seal = st.seal || sha256Hex(canonicalPayloadForSeal(rawCopy));
+        return rawCopy;
+      }
+
+      if (st.seal || hasWorkspaceData) {
+        const check = verifyWorkspaceIntegrity(st, { requireSeal: true });
+        if (!check.ok) {
+          throw new Error(`本機工作區封籤驗證未通過，拒絕以此狀態產生脫敏衍生副本：${check.reason}`);
+        }
+      }
+      const originalTailHash = (st.auditLog && st.auditLog.length > 0) ? st.auditLog[0].hash : GENESIS_HASH;
+      const originalSeal = st.seal || "UNSEALED_EMPTY_WORKSPACE";
+      const redactedBenchSummaries = {};
+      for (const [k, v] of Object.entries(st.benchSummaries || {})) {
+        if (v && typeof v === "object") {
+          redactedBenchSummaries[k] = {
+            ...v,
+            label: v.label ? redactSensitiveText(v.label) : v.label,
+            fileName: v.fileName ? redactSensitiveText(v.fileName) : v.fileName,
+            note: v.note ? redactSensitiveText(v.note) : v.note
+          };
+        } else {
+          redactedBenchSummaries[k] = v;
+        }
+      }
+      const copy = structuredCloneSafe({
+        schemaVersion: SCHEMA_VERSION,
+        isRedactedDerivative: true,
+        originalSeal,
+        originalTailHash,
+        originalCount: (st.auditLog || []).length,
+        industry: st.industry,
+        theme: st.theme,
+        strictMode: st.strictMode,
+        redactPii: true,
+        consentGiven: st.consentGiven,
+        localActor: redactSensitiveText(st.localActor),
+        customTargets: st.customTargets || {},
+        manualNAByIndustry: st.manualNAByIndustry || {},
+        caps: (st.caps || []).map(c => ({
+          ...c,
+          desc: redactSensitiveText(c.desc),
+          note: redactSensitiveText(c.note),
+          owner: redactSensitiveText(c.owner),
+          approver: redactSensitiveText(c.approver)
+        })),
+        history: (st.history || []).map(h => ({ ...h, label: redactSensitiveText(h.label) })),
+        benchSummaries: redactedBenchSummaries,
+        auditLog: []
+      });
+      // 脫敏衍生鏈（明確標記為衍生副本並納入封籤，絕不冒充原始未遮蔽證據鏈）
+      const asc = [...(st.auditLog || [])].reverse();
+      let prev = GENESIS_HASH;
+      const rebuilt = [];
+      for (let i = 0; i < asc.length; i++) {
+        const e = asc[i];
+        const item = {
+          seq: i + 1, ts: e.ts,
+          actor: redactSensitiveText(e.actor),
+          type: e.type,
+          detail: redactSensitiveText(e.detail),
+          prevHash: prev, hash: ""
+        };
+        item.hash = computeChainEntryHash(item);
+        prev = item.hash;
+        rebuilt.push(item);
+      }
+      copy.auditLog = rebuilt.reverse();
+      copy.seal = sha256Hex(canonicalPayloadForSeal(copy));
+      return copy;
+    }
+// ... existing code ...
+      $$(".cap-field").forEach(el => el.addEventListener("change", () => {
+        const item = state.caps.find(x => x.id === el.dataset.id); if (!item) return;
+        const piiKeys = new Set(["desc", "note", "owner", "approver"]);
+        const prev = state.redactPii ? redactSensitiveText(item[el.dataset.key] || "") : (item[el.dataset.key] || "");
+        const nextVal = (state.redactPii && piiKeys.has(el.dataset.key))
+          ? redactSensitiveText(el.value) : el.value;
+        item[el.dataset.key] = nextVal;
+        const loggedNext = state.redactPii ? redactSensitiveText(nextVal) : nextVal;
+        pushAuditLog("CAP 變更", `${item.cid} [${el.dataset.key}] ${prev} → ${loggedNext}`);
+        renderCapTab();
+      }));
+// ... existing code ...
+    function buildPostgresWormDdl() {
+      return `-- SupplyESG v5.3 Enterprise PostgreSQL 16 Schema (WORM + Multi-Tenant FORCE RLS Policies + RBAC + CAP Workflow)
+// ... existing code ...
+REVOKE UPDATE, DELETE, TRUNCATE ON audit_log FROM PUBLIC;
+ALTER TABLE documents ENABLE ROW LEVEL SECURITY;
+ALTER TABLE documents FORCE ROW LEVEL SECURITY;
+ALTER TABLE diagnoses ENABLE ROW LEVEL SECURITY;
+ALTER TABLE diagnoses FORCE ROW LEVEL SECURITY;
+ALTER TABLE cap_items ENABLE ROW LEVEL SECURITY;
+ALTER TABLE cap_items FORCE ROW LEVEL SECURITY;
+ALTER TABLE audit_log ENABLE ROW LEVEL SECURITY;
+ALTER TABLE audit_log FORCE ROW LEVEL SECURITY;
+
+CREATE POLICY rls_documents_tenant ON documents
+  USING (tenant_id = current_setting('app.tenant_id', true)::uuid)
+  WITH CHECK (tenant_id = current_setting('app.tenant_id', true)::uuid);
+CREATE POLICY rls_diagnoses_tenant ON diagnoses
+  USING (tenant_id = current_setting('app.tenant_id', true)::uuid)
+  WITH CHECK (tenant_id = current_setting('app.tenant_id', true)::uuid);
+CREATE POLICY rls_caps_tenant ON cap_items
+  USING (tenant_id = current_setting('app.tenant_id', true)::uuid)
+  WITH CHECK (tenant_id = current_setting('app.tenant_id', true)::uuid);
+CREATE POLICY rls_audit_select_tenant ON audit_log FOR SELECT
+  USING (tenant_id = current_setting('app.tenant_id', true)::uuid);
+CREATE POLICY rls_audit_insert_tenant ON audit_log FOR INSERT
+  WITH CHECK (tenant_id = current_setting('app.tenant_id', true)::uuid);
+`;
+    }
+// ... existing code ...
+      // 25. 衍生副本旗標防竄改＋raw 匯出禁靜默重簽＋動詞尾端／撇號連字英文姓名零漏出遮蔽
+      const spoofDeriv = structuredCloneSafe(redBk);
+      spoofDeriv.isRedactedDerivative = false;
+      const derivLocked = !verifyWorkspaceIntegrity(spoofDeriv, { requireSeal: true }).ok;
+      let refusedResign = false;
+      try { buildExportableBackup(forgedMode, false); } catch (_) { refusedResign = true; }
+      const advRed = redactSensitiveText("吹哨者：王大明表示已完成改善，聯絡人：Dr. Jane O'Connor，Contact: John-Paul Wang，負責人：王大明執行長與林小華");
+      const piiV53Ok = derivLocked && refusedResign &&
+        !advRed.includes("王大明") && !advRed.includes("林小華") &&
+        !advRed.includes("Jane") && !advRed.includes("O'Connor") && !advRed.includes("Connor") &&
+        !advRed.includes("John-Paul") && !advRed.includes("Paul") && !advRed.includes("Wang") &&
+        advRed.includes("執行長");
+      checks.push({ title: "25. 衍生旗標封籤＋禁重簽＋進階遮蔽", pass: piiV53Ok, detail: `衍生防竄=${derivLocked}｜禁重簽=${refusedResign}｜${advRed}` });
+
+      // 26. 但仍希望防繞過＋新臺幣罰鍰攔截＋單位（%）與 tCO₂e 表格解析
+      const rHope = evaluateDocumentSync("本公司未來目標為供應商現場稽核覆蓋率達 100%，但仍希望覆蓋率達 95%。", "semiconductor", { strictMode: true }).items.find(x => x.id === "C1");
+      const rFine = evaluateDocumentSync("本公司水資源回收率達 85%，但遭環保局罰款新臺幣 300 萬元。", "semiconductor", { strictMode: true }).items.find(x => x.id === "D4");
+      const rTbl2 = evaluateDocumentSync("| 指標 | 單位（%） | 2026 實績 |\n| 高風險供應商現場稽核覆蓋率 | % | 94 |\n\n| 指標 | 單位 | 2026 實績 |\n| 範疇三溫室氣體排放量 | tCO₂e | 12500 |", "semiconductor", { strictMode: true });
+      const tblC1 = rTbl2.items.find(x => x.id === "C1"), tblD1 = rTbl2.items.find(x => x.id === "D1");
+      const edgeOk = rHope?.earned === 0 && rFine?.earned === 0 && tblC1?.status === "ok" && tblD1?.status === "partial";
+      checks.push({ title: "26. 但仍希望攔截＋新臺幣裁罰＋tCO₂e表頭", pass: edgeOk, detail: `希望=${rHope?.earned}｜罰款=${rFine?.earned}｜單位(%)=${tblC1?.status}｜tCO₂e=${tblD1?.status}` });
+
+      // 27. v5.3 殘留缺陷清零：Upstream 標題不誤跳頁、刪除 seal 禁靜默重簽、期望假轉折與台幣裁罰、FORCE RLS
+      let upstreamPdfOk = false, upstreamDetail = "";
+      try {
+        const upStreamTxt = "BT /F1 12 Tf 1 0 0 1 50 700 Tm (UpstreamSafeOK) Tj ET";
+        const upPdf = `%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R /Metadata 6 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n3 0 obj << /Type /Page /Parent 2 0 R /Title (Upstream Supply Chain Report) /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj\n4 0 obj << /Length ${upStreamTxt.length} >>\nstream\n${upStreamTxt}\nendstream\nendobj\n5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj\n6 0 obj << /Title (Downstream Scope 3 Audit) >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF`;
+        const upRes = await extractPdfOfflineEnterprise(new TextEncoder().encode(upPdf).buffer);
+        upstreamPdfOk = upRes.text.includes("UpstreamSafeOK");
+        upstreamDetail = upstreamPdfOk ? "OK" : upRes.text;
+      } catch (e) { upstreamDetail = e.message; }
+      const wipedSeal = structuredCloneSafe(forgedMode); wipedSeal.seal = "";
+      let refusedWipedSealRaw = false, refusedWipedSealRed = false;
+      try { buildExportableBackup(wipedSeal, false); } catch (_) { refusedWipedSealRaw = true; }
+      try { buildExportableBackup(wipedSeal, true); } catch (_) { refusedWipedSealRed = true; }
+      const rExpect = evaluateDocumentSync("本公司未來目標為供應商現場稽核覆蓋率達 100%，然而我們期望覆蓋率達 95%。", "semiconductor", { strictMode: true }).items.find(x => x.id === "C1");
+      const rTwFine = evaluateDocumentSync("本公司水資源回收率達 85%，但遭環保局罰款台幣 50 萬元。", "semiconductor", { strictMode: true }).items.find(x => x.id === "D4");
+      const forceRlsOk = ddl.includes("FORCE ROW LEVEL SECURITY") && ddl.includes("rls_documents_tenant");
+      const v53Ok = upstreamPdfOk && refusedWipedSealRaw && refusedWipedSealRed && rExpect?.earned === 0 && rTwFine?.earned === 0 && forceRlsOk;
+      checks.push({
+        title: "27. Upstream 防誤跳＋刪 seal 禁重簽＋期望／台幣／FORCE RLS",
+        pass: v53Ok,
+        detail: `UpstreamPDF=${upstreamDetail}｜raw拒重簽=${refusedWipedSealRaw}｜red拒重簽=${refusedWipedSealRed}｜期望=${rExpect?.earned}｜台幣罰款=${rTwFine?.earned}｜ForceRLS=${forceRlsOk}`
+      });
+
+      $("#self-audit-grid").innerHTML = checks.map(ck => `<div class="callout ${ck.pass ? "ok" : "danger"}"><strong>${ck.pass ? "PASS" : "FAIL"}｜${escapeHtml(ck.title)}</strong>${escapeHtml(ck.detail)}</div>`).join("");
+    }
+
+    function exportEnterpriseBlueprint() {
+      const spec = buildValidOpenApi31Spec();
+      downloadTextFile("SupplyESG_v5_3_OpenAPI_3_1.json", JSON.stringify(spec, null, 2), "application/json");
+      pushAuditLog("匯出 API 規格", "匯出純 OpenAPI 3.1.0 規格 JSON");
+      showToast("已匯出完整合法 OpenAPI 3.1.0 JSON（可直匯 Swagger/Redoc）", "ok");
+    }
+
+    function exportPostgresDdl() {
+      downloadTextFile("SupplyESG_v5_3_PostgreSQL16_WORM.sql", buildPostgresWormDdl(), "application/sql;charset=utf-8");
+      pushAuditLog("匯出 SQL DDL", "匯出 PostgreSQL 16 WORM + FORCE RLS Policies + RBAC DDL 腳本");
+      showToast("已匯出 PostgreSQL 16 WORM / FORCE RLS Policy DDL 腳本", "ok");
+    }
+// ... existing code ...
+      // 雙軌封籤備份：原封不動原始雜湊鏈（含刪 seal 禁靜默重簽） vs 附 originalSeal/originalTailHash 之脫敏衍生副本
+      $("#btn-backup-raw").addEventListener("click", () => {
+        try {
+          const backupObj = buildExportableBackup(state, false);
+          downloadTextFile(`SupplyESG_v5_3_原始封籤備份_${Date.now()}.json`, JSON.stringify(backupObj, null, 2), "application/json");
+          pushAuditLog("匯出原始備份", "匯出未改寫雜湊鏈之原始封籤工作區 JSON");
+          showToast("已匯出原封不動原始封籤備份 JSON（含完整原始雜湊鏈）", "ok");
+        } catch (err) {
+          openModal({ title: "拒絕匯出異常封籤工作區", html: `<div class="callout danger">${escapeHtml(err.message)}</div>` });
+        }
+      });
+      $("#btn-backup-redacted").addEventListener("click", () => {
+        try {
+          const backupObj = buildExportableBackup(state, true);
+          downloadTextFile(`SupplyESG_v5_3_脫敏衍生副本_${Date.now()}.json`, JSON.stringify(backupObj, null, 2), "application/json");
+          pushAuditLog("匯出脫敏副本", `匯出零個資衍生共享 JSON（對照 originalTailHash=${backupObj.originalTailHash.slice(0, 12)}…）`);
+          showToast("已匯出脫敏衍生副本 JSON（已保留 originalTailHash 供核對）", "ok");
+        } catch (err) {
+          openModal({ title: "拒絕匯出異常狀態脫敏副本", html: `<div class="callout danger">${escapeHtml(err.message)}</div>` });
+        }
+      });
+// ... existing code ...
+      $("#btn-rerun-selfaudit").addEventListener("click", async () => { await runSelfAuditChecks(); showToast("已完成 27 項即時自我稽核", "ok"); });
+
+      renderRedTeamButtons(); renderDashboard(); renderMatrixTab(); renderBenchmarksTab(); renderCapTab(); renderHistoryTab(); renderAuditLog();
+      runSelfAuditChecks();
+    }
+    window.addEventListener("load", initApp);
+  })();
+  </script>
+</body>
+</html>
